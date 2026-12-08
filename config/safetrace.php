@@ -1,0 +1,2 @@
+<?php
+return ['pattern_key'=>env('SAFETRACE_PATTERN_KEY'),'contact_key'=>env('SAFETRACE_CONTACT_KEY'),'checkpoint_key'=>env('SAFETRACE_CHECKPOINT_KEY'),'checkpoint_path'=>env('SAFETRACE_CHECKPOINT_PATH',storage_path('app/checkpoints')),'demo'=>env('SAFETRACE_DEMO',false),'areas'=>['Akademik','Perpustakaan','Organisasi','Fasilitas umum','Lainnya'],'categories'=>['Perundungan','Kekerasan fisik','Kekerasan seksual','Kekerasan verbal','Diskriminasi','Lainnya']];

@@ -1,0 +1,5 @@
+<?php
+namespace App\Services;
+use App\Models\CaseRecord;
+use Illuminate\Support\Facades\DB;
+class Escalation {public function run():int{$count=0;CaseRecord::whereNotNull('sla_due_at')->where('sla_due_at','<=',now())->where('escalation_level','<',2)->chunkById(100,function($rows)use(&$count){foreach($rows as $r)DB::transaction(function()use($r,&$count){$c=CaseRecord::lockForUpdate()->find($r->id);if(!$c||!$c->sla_due_at||$c->sla_due_at->isFuture()||$c->escalation_level>=2)return;$level=$c->escalation_level+1;$rule=DB::table('sla_rules')->where('status',$c->status)->first();if(!$rule)return;DB::table('case_escalations')->insertOrIgnore(['case_id'=>$c->id,'state_version'=>$c->state_version,'level'=>$level,'due_at'=>$c->sla_due_at,'created_at'=>now()]);$c->update(['escalation_level'=>$level,'sla_due_at'=>$level===1?$c->sla_due_at->copy()->addMinutes($rule->next_escalation_minutes):$c->sla_due_at]);CaseFlow::audit($c->id,null,'sla.escalated',['level'=>$level],'system');$count++;});});return $count;}}

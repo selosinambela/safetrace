@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: safetrace
+      MYSQL_USER: safetrace
+      MYSQL_PASSWORD: safetrace_local_only
+      MYSQL_ROOT_PASSWORD: root_local_only_change
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent && mysql -u safetrace -psafetrace_local_only safetrace -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: safetrace_local_only
+      SAFETRACE_DEMO: "true"
+      APP_ENV: local
+      APP_DEBUG: "false"
+      SAFETRACE_CHECKPOINT_PATH: /checkpoints
+    volumes:
+      - app_state:/state
+      - app_storage:/app/storage
+      - checkpoint_data:/checkpoints
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db_data:
+  app_state:
+  app_storage:
+  checkpoint_data:

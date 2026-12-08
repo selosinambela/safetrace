@@ -1,0 +1,1 @@
+@extends('layout') @section('content')<div class="narrow"><h1>Kontak yang diizinkan</h1><div class="panel"><p class="pre">{{ $value }}</p><p class="muted">Akses ini tercatat dalam audit. Jangan sebarkan kontak tanpa kebutuhan penanganan.</p><a href="/staff/cases/{{ $case->id }}">Kembali ke kasus</a></div></div>@endsection

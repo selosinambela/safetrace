@@ -1,0 +1,10 @@
+.env
+vendor
+node_modules
+.git
+storage/app/private
+storage/app/checkpoints
+storage/framework
+storage/logs
+bootstrap/cache/*.php
+public/assets

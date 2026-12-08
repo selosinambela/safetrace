@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "node build-assets.cjs && tailwindcss -i resources/css/app.css -o public/assets/tailwind.css --minify"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/cli": "^4.1.0"
+  }
+}

@@ -1,0 +1,7 @@
+<?php
+use App\Http\Controllers\{ReporterController as R,StaffController as S};
+use Illuminate\Support\Facades\Route;
+Route::view('/','home');Route::view('/neutral','neutral');Route::get('/report',[R::class,'form']);Route::view('/track','track');Route::view('/staff/login','login')->name('login');
+Route::post('/report',[R::class,'create'])->middleware('throttle:public-write');Route::post('/track',[R::class,'track'])->middleware('throttle:login');Route::post('/staff/login',[S::class,'login'])->middleware('throttle:login');Route::post('/exit',[R::class,'exit']);
+Route::get('/case',[R::class,'show']);Route::post('/case/message',[R::class,'message'])->middleware('throttle:public-write');Route::post('/case/consent',[R::class,'consent'])->middleware('throttle:public-write');Route::post('/case/evidence',[R::class,'upload'])->middleware('throttle:public-write');
+Route::middleware('auth')->group(function(){Route::get('/staff',[S::class,'dashboard']);Route::get('/staff/cases/{case}',[S::class,'show']);foreach(['assign','transition','message','upload','verify','contact','certificate'] as $a)Route::post('/staff/cases/{case}/'.$a,[S::class,$a]);Route::get('/staff/cases/{case}/evidence/{file}',[S::class,'download']);Route::get('/admin',[S::class,'adminPage']);Route::post('/admin/settings',[S::class,'settings']);Route::post('/admin/users',[S::class,'createUser']);Route::post('/admin/users/{user}/toggle',[S::class,'toggleUser']);});
