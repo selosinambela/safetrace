@@ -1,7 +1,7 @@
 @extends('layout')
 @section('title','Ruang laporan | SafeTrace')
 @section('content')
-<div class="page-heading summary"><div><p class="eyebrow">LANGKAH KETIGA / PANTAU & LENGKAPI</p><h1>Ruang laporan Anda</h1><p class="muted">Status, pesan, dan bukti untuk satu laporan. Simpan kode akses agar dapat kembali.</p></div><a href="/case" class="btn secondary">Periksa pembaruan ↻</a></div>
+<div class="page-heading summary"><div><p class="eyebrow">LANGKAH KETIGA / PANTAU & LENGKAPI</p><h1>Ruang laporan Anda</h1><p class="muted">Referensi kasus {{ $c->id }}. Status, pesan, dan bukti untuk satu laporan. Simpan kode akses agar dapat kembali.</p></div><a href="/case" class="btn secondary">Periksa pembaruan ↻</a></div>
 @include('parts.status')
 @if($notice && $c->recurring_pattern)<p class="notice">Ada laporan lain dengan informasi terlapor yang serupa. Ini belum merupakan kesimpulan atas kasus.</p>@endif
 <nav class="actions section-links" aria-label="Bagian laporan"><a href="#messages">Pesan petugas</a><a href="#evidence">Bukti pendukung</a>@if($contact)<a href="#contact-consent">Izin kontak</a>@endif</nav>

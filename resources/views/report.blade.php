@@ -1,31 +1,30 @@
 @extends('layout')
 @section('title','Buat laporan | SafeTrace')
 @section('content')
-<div class="page-heading"><p class="eyebrow">LANGKAH PERTAMA / CERITAKAN DENGAN AMAN</p><h1>Buat laporan</h1><p class="lead">Mulai dari yang Anda ketahui. Hanya kategori dan cerita kejadian yang wajib diisi. Tidak perlu mencantumkan nama Anda.</p></div>
+<div class="page-heading compact-heading"><p class="eyebrow">PELAPOR / TANPA AKUN</p><h1>Ceritakan kejadian.</h1><p class="lead">Isi cerita, perkiraan waktu, dan konteks kejadian. Tinjau, kirim, lalu simpan akses pribadi Anda.</p></div>
 <div class="form-layout"><div>
-<ol class="wizard-nav" aria-label="Tahapan formulir" data-wizard-nav hidden><li aria-current="step"><span>1</span> Kejadian</li><li><span>2</span> Informasi tambahan</li><li><span>3</span> Tinjau & kirim</li></ol>
-<form class="panel" method="post" action="/report" id="report-form" autocomplete="off">
-@csrf
-<fieldset data-step="0"><legend tabindex="-1">Apa yang terjadi?</legend><div class="stack">
-<p class="muted">Ceritakan kejadian dengan bahasa Anda sendiri, tanpa menyertakan identitas yang tidak diperlukan.</p>
+<ol class="wizard-nav" aria-label="Tahapan formulir" data-wizard-nav hidden><li aria-current="step"><span>1</span> Isi laporan</li><li><span>2</span> Tinjau & kirim</li></ol>
+<form class="panel" method="post" action="/report" id="report-form" autocomplete="off">@csrf
+<fieldset data-step="0"><legend class="sr-only" tabindex="-1">Isi laporan</legend><div class="stack">
 <label>Jenis kejadian <span class="optional">· wajib</span><select name="category" required><option value="">Pilih kategori kejadian</option>@foreach(config('safetrace.categories') as $x)<option>{{ $x }}</option>@endforeach</select></label>
-<label>Area kejadian <span class="optional">· opsional</span><select name="area"><option value="">Tidak ingin menyebutkan</option>@foreach(config('safetrace.areas') as $x)<option>{{ $x }}</option>@endforeach</select></label>
-<label>Cerita kejadian <span class="optional">· wajib</span><textarea name="narrative" rows="7" minlength="20" maxlength="10000" required aria-describedby="narrative-help" placeholder="Apa yang terjadi? Kapan terjadi? Apa yang perlu diketahui petugas?"></textarea><small id="narrative-help">20–10.000 karakter. Anda tidak perlu menuliskan nama atau nomor identitas pribadi.</small></label>
+<label>Cerita kejadian <span class="optional">· wajib</span><textarea name="narrative" rows="5" minlength="20" maxlength="10000" required aria-describedby="narrative-help" placeholder="Apa yang terjadi, kapan, dan apa yang perlu diketahui petugas?"></textarea><small id="narrative-help">20–10.000 karakter. Hindari identitas pribadi yang tidak diperlukan.</small></label>
+<label>Perkiraan waktu kejadian <span class="optional">· wajib</span><input name="incident_time" maxlength="200" required placeholder="Contoh: awal Desember; tulis tidak ingat jika belum tahu"></label>
+<label>Lokasi / konteks kejadian <span class="optional">· wajib</span><input name="incident_context" maxlength="500" required placeholder="Contoh: ruang kelas atau grup percakapan; tidak perlu alamat pribadi"></label>
+<label class="consent"><input type="checkbox" name="urgent" value="1"><span>Saya membutuhkan perhatian segera karena ada ancaman atau risiko yang masih berlangsung.</span></label>
+<p class="small">Permintaan ini membantu antrean awal, bukan layanan respons darurat. Satgas akan menilai urgensinya.</p>
+<label class="consent"><input type="checkbox" name="good_faith" value="1" required><span>Saya menyampaikan laporan sesuai pengetahuan saya dengan itikad baik, tanpa sengaja mengada-ada. Ketidakpastian boleh dijelaskan.</span></label>
+<div hidden aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<details class="optional-fields"><summary>Tambahkan area, terlapor, atau kontak <span class="optional">· opsional</span></summary><div class="stack">
+<label>Area kejadian<select name="area"><option value="">Tidak ingin menyebutkan</option>@foreach(config('safetrace.areas') as $x)<option>{{ $x }}</option>@endforeach</select></label>
+<div class="grid two"><label>Nama / inisial terlapor<input name="subject_name" maxlength="150" placeholder="Bukan nama Anda"></label><label>Unit atau jabatan terlapor<input name="unit" maxlength="150"></label></div>
+<p class="small">Informasi terlapor membantu melihat kemiripan laporan, bukan membuktikan kesalahan.</p>
+<label>Kontak Anda<input name="contact" maxlength="300" aria-describedby="contact-help" placeholder="Email atau nomor yang aman dihubungi"><small id="contact-help">Disimpan terenkripsi. Petugas baru dapat membukanya setelah Anda memberi izin dari ruang laporan.</small></label>
+</div></details>
 </div></fieldset>
-<fieldset data-step="1"><legend tabindex="-1">Informasi tambahan</legend><div class="stack">
-<p class="soft">Semua isian di bagian ini opsional. Anda boleh melanjutkan tanpa mengisinya.</p>
-<h3>Informasi pihak yang dilaporkan</h3><p class="small">Nama atau inisial dan unit membantu petugas melihat kemiripan laporan. Kemiripan bukan bukti kesalahan.</p>
-<label>Nama / inisial terlapor <span class="optional">· opsional</span><input name="subject_name" maxlength="150" placeholder="Bukan nama Anda"></label>
-<label>Unit atau jabatan terlapor <span class="optional">· opsional</span><input name="unit" maxlength="150"></label>
-<div class="line"></div><label>Kontak Anda <span class="optional">· opsional</span><input name="contact" maxlength="300" aria-describedby="contact-help" placeholder="Email atau nomor yang aman dihubungi"><small id="contact-help">Kontak dienkripsi dan belum dapat dibuka petugas. Anda perlu memberi izin dari ruang laporan setelah laporan dibuat.</small></label>
-</div></fieldset>
-<section data-step="2" hidden><h2 tabindex="-1">Tinjau sebelum dikirim</h2><p class="muted">Pastikan cerita sudah sesuai. Laporan yang dikirim tidak dapat diedit; informasi tambahan bisa disampaikan lewat pesan.</p>
-<dl class="review-list" id="report-review"></dl>
-<p class="soft">Setelah mengirim, simpan kode dan frasa akses yang muncul satu kali. Bukti dapat diunggah pada langkah berikutnya.</p>
-</section>
-<div class="form-actions"><button type="button" class="btn secondary" data-previous hidden>← Kembali</button><button type="button" class="btn" data-next hidden>Lanjutkan →</button><button type="submit" class="btn" data-send>Kirim laporan</button></div>
-<noscript><p class="small">Semua bagian ditampilkan. Tinjau isian di atas sebelum mengirim laporan.</p></noscript>
+<section data-step="1" hidden><h2 tabindex="-1">Sudah sesuai?</h2><p class="small">Setelah dikirim, cerita tidak dapat diedit. Keterangan tambahan tetap bisa dikirim lewat pesan.</p><dl class="review-list" id="report-review"></dl><p class="soft">Setelah kirim: simpan kode dan frasa akses, lalu masuk ke ruang laporan untuk menambahkan bukti atau membaca pesan.</p></section>
+<div class="form-actions"><button type="button" class="btn secondary" data-previous hidden>← Ubah isian</button><button type="button" class="btn" data-next hidden>Tinjau laporan →</button><button type="submit" class="btn" data-send>Kirim laporan</button></div>
+<noscript><p class="small">Tinjau isian di atas sebelum mengirim. Informasi tambahan dapat dibuka bila diperlukan.</p></noscript>
 </form></div>
-<aside class="panel form-aside stack"><p class="eyebrow">ANDA TETAP MEMEGANG KENDALI</p><h2>Yang perlu disiapkan</h2><ol><li>Cerita kejadian, minimal 20 karakter.</li><li>Tempat aman untuk menyimpan kode dan frasa akses.</li><li>Bukti jika tersedia—boleh ditambahkan nanti.</li></ol><div class="line"></div><h3>Setelah laporan dikirim</h3><p class="small">Laporan berstatus Diterima. Satgas memeriksa informasi, kemudian menindaklanjutinya. Pantau pesan secara berkala dari ruang laporan.</p><h3>Perlu meninggalkan halaman?</h3><p class="small">Keluar cepat mengakhiri sesi dan membuka halaman netral. Isian belum terkirim tidak disimpan; riwayat browser tidak dihapus.</p></aside>
+<aside class="panel form-aside stack compact-aside"><p class="eyebrow">SINGKATNYA</p><h2>Tidak perlu daftar akun.</h2><p class="small">Setelah laporan dikirim, Anda mendapat <strong>kode pelacakan + frasa akses</strong>. Simpan keduanya untuk kembali. Akses tidak dapat dipulihkan jika hilang.</p><div class="line"></div><h3>Bukti boleh menyusul.</h3><p class="small">Tidak memiliki bukti awal bukan berarti laporan palsu. Tambahkan JPG, PNG, atau PDF dari ruang laporan. Maksimal 10 MB per file.</p><details><summary>Privasi & keluar cepat</summary><p>Nama pelapor tidak diminta. Keluar cepat mengakhiri sesi dan membuka halaman netral, tetapi tidak menghapus riwayat browser. Isian belum terkirim tidak disimpan.</p></details></aside>
 </div>
 @endsection

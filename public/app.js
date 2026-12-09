@@ -10,29 +10,32 @@ if(reportForm){
  const next=reportForm.querySelector('[data-next]');
  const previous=reportForm.querySelector('[data-previous]');
  const send=reportForm.querySelector('[data-send]');
+ const lastStep=steps.length-1;
  let current=0,submitting=false;
  reportForm.noValidate=true;
  nav.hidden=false;
- const fields={category:'Jenis kejadian',area:'Area kejadian',narrative:'Cerita kejadian',subject_name:'Nama / inisial terlapor',unit:'Unit atau jabatan',contact:'Kontak Anda'};
+ const fields={incident_time:'Perkiraan waktu',incident_context:'Lokasi / konteks',category:'Jenis kejadian',area:'Area kejadian',narrative:'Cerita kejadian',subject_name:'Nama / inisial terlapor',unit:'Unit atau jabatan',contact:'Kontak Anda'};
  function review(){
   const list=document.getElementById('report-review');list.replaceChildren();
   Object.entries(fields).forEach(([name,label])=>{
+   if(!reportForm.elements[name].value.trim() && !['category','narrative'].includes(name))return;
    const term=document.createElement('dt'),value=document.createElement('dd');
    term.textContent=label;value.textContent=reportForm.elements[name].value.trim()||'Tidak diisi';
    list.append(term,value);
   });
+  const term=document.createElement('dt'),value=document.createElement('dd');term.textContent='Perhatian segera';value.textContent=reportForm.elements.urgent.checked?'Diminta; urgensi akan dinilai Satgas':'Tidak diminta';list.append(term,value);
  }
  function show(index,focus=true){
   current=index;steps.forEach((step,i)=>step.hidden=i!==index);
   [...nav.children].forEach((item,i)=>{if(i===index)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current')});
-  previous.hidden=index===0;next.hidden=index===2;send.hidden=index!==2;
-  if(index===2)review();
+  previous.hidden=index===0;next.hidden=index===lastStep;send.hidden=index!==lastStep;
+  if(index===lastStep)review();
   if(focus)steps[index].querySelector('legend,h2').focus();
  }
  function validate(index){
   for(const field of steps[index].querySelectorAll('input,select,textarea')){
    if(field.name==='narrative')field.setCustomValidity(field.value.trim().length<20?'Ceritakan kejadian setidaknya 20 karakter.':'');
-   if(!field.checkValidity()){show(index,false);field.reportValidity();return false;}
+   if(!field.checkValidity()){show(index,false);const disclosure=field.closest('details');if(disclosure)disclosure.open=true;field.reportValidity();return false;}
   }return true;
  }
  next.addEventListener('click',()=>{if(validate(current))show(current+1)});
@@ -40,8 +43,8 @@ if(reportForm){
  reportForm.addEventListener('input',e=>{if(e.target.name==='narrative')e.target.setCustomValidity('')});
  reportForm.addEventListener('submit',e=>{
   if(submitting){e.preventDefault();return}
-  if(current<2){e.preventDefault();if(validate(current))show(current+1);return}
-  if(!validate(0)||!validate(1)){e.preventDefault();return}
+  if(current<lastStep){e.preventDefault();if(validate(current))show(current+1);return}
+  for(let index=0;index<lastStep;index++){if(!validate(index)){e.preventDefault();return}}
   submitting=true;send.disabled=true;send.textContent='Mengirim laporan…';
  });
  show(0,false);
@@ -64,6 +67,24 @@ document.querySelectorAll('[data-toggle-password]').forEach(button=>{
 const statusSelect=document.querySelector('[data-transition-status]');
 if(statusSelect){
  const reason=document.getElementById('transition-reason'),hint=document.getElementById('reason-hint');
- const update=()=>{reason.required=['waiting','resolved','closed'].includes(statusSelect.value);hint.textContent=reason.required?'Wajib: jelaskan alasan perubahan status. Jika menunggu pelapor, sampaikan pertanyaan melalui pesan kasus.':'Opsional: tuliskan catatan pemeriksaan atau tindak lanjut.'};
+ const update=()=>{reason.required=true;hint.textContent=reason.required?'Wajib: jelaskan alasan perubahan status. Isi juga penjelasan untuk pelapor di bawah.':'Opsional: tuliskan catatan pemeriksaan atau tindak lanjut.'};
  statusSelect.addEventListener('change',update);update();
+ const checks=document.querySelector('[data-review-checks]');
+ const reviewUpdate=()=>{const needed=['verified','handling'].includes(statusSelect.value);checks.hidden=!needed;checks.querySelectorAll('input').forEach(i=>{i.required=needed;i.disabled=!needed})};
+ statusSelect.addEventListener('change',reviewUpdate);reviewUpdate();
+}
+
+const staffLogin=document.getElementById('staff-login');
+if(staffLogin){
+ const demoButtons=[...document.querySelectorAll('[data-demo-email]')];
+ demoButtons.forEach(button=>{
+  button.hidden=false;button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>{
+   staffLogin.elements.email.value=button.dataset.demoEmail;
+   staffLogin.elements.password.value=button.dataset.demoPassword;
+   demoButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+   document.getElementById('demo-status').textContent='Akun '+button.dataset.demoEmail+' sudah diisi. Tekan Masuk ke ruang kerja untuk melanjutkan.';
+   staffLogin.querySelector('button[type=submit],button:not([type])').focus();
+  });
+ });
 }

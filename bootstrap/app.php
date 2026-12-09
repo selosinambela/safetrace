@@ -10,6 +10,6 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->trimStrings(except: ['passphrase','password']);
  })
  ->withExceptions(function(Exceptions $exceptions){
-    $exceptions->dontFlash(['password','password_confirmation','passphrase','tracking','narrative','contact','subject_name','unit','message','reason','evidence','category','area']);
+    $exceptions->dontFlash(['password','password_confirmation','passphrase','tracking','narrative','contact','subject_name','unit','message','reason','evidence','category','area','incident_time','incident_context','public_update']);
     $exceptions->dontReport([\Throwable::class]); // no exception payloads in this privacy-first demo; production needs redacted monitoring
  })->create();

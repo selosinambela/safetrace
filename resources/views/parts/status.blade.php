@@ -1,19 +1,19 @@
 @php
 $reporterHints = [
  'received'=>'Laporan sudah tersimpan dan menunggu pemeriksaan Satgas. Anda dapat menambahkan bukti atau keterangan lewat pesan.',
- 'verified'=>'Informasi awal telah diperiksa. Satgas akan melanjutkan penanganan. Verifikasi bukan penetapan kesalahan terlapor.',
+ 'verified'=>'Informasi awal telah diperiksa. Laporan layak diperiksa lebih lanjut, bukan berarti tuduhan terbukti. Verifikasi bukan penetapan kesalahan terlapor.',
  'handling'=>'Kasus sedang ditindaklanjuti. Periksa pesan secara berkala dan jawab pertanyaan petugas jika ada.',
  'waiting'=>'Petugas membutuhkan keterangan tambahan dari Anda. Baca pesan di bawah, lalu kirim jawaban agar penanganan dapat dilanjutkan.',
  'resolved'=>'Penanganan dinyatakan selesai. Anda masih dapat membaca pesan dan daftar bukti, tetapi tidak dapat menambahkan pesan atau file.',
- 'closed'=>'Kasus telah ditutup. Anda masih dapat membaca pesan dan daftar bukti. Pengiriman pesan dan bukti baru tidak tersedia.'
+ 'closed'=>'Kasus telah ditutup. Anda masih dapat membaca pesan dan daftar bukti. Pengiriman pesan dan bukti baru tidak tersedia sampai Satgas membuka kembali. Bila ada informasi baru, buat laporan lanjutan dengan referensi nomor kasus.'
 ];
 $staffHints = [
- 'received'=>'Baca isi laporan dan bukti, tentukan penugasan bila diperlukan, lalu ubah status ke Diverifikasi setelah pemeriksaan awal.',
- 'verified'=>'Tentukan petugas yang menangani, kemudian lanjutkan ke Ditangani. Jika perlu ditutup, catat alasannya.',
+ 'received'=>'Baca laporan dan bukti, lalu pilih Layak ditindaklanjuti, Menunggu Pelapor, atau Ditutup dengan penjelasan.',
+ 'verified'=>'Lanjutkan ke Ditangani untuk memulai tindak lanjut. Jika perlu ditutup, catat alasannya.',
  'handling'=>'Lakukan tindak lanjut dan dokumentasikan komunikasi. Minta keterangan lewat pesan sebelum memilih Menunggu Pelapor.',
- 'waiting'=>'Periksa balasan pelapor. Setelah keterangan diterima, ubah status kembali ke Ditangani; balasan tidak mengubah status secara otomatis.',
- 'resolved'=>'Penanganan sudah selesai. Pesan dan bukti hanya dapat dibaca; perubahan status tidak tersedia.',
- 'closed'=>'Kasus sudah ditutup. Pesan dan bukti hanya dapat dibaca; perubahan status tidak tersedia.'
+ 'waiting'=>'Periksa balasan pelapor. Setelah keterangan diterima, ubah status kembali ke Ditangani; balasan tidak mengubah status secara otomatis; pilih Layak ditindaklanjuti bila pemeriksaan awal belum selesai.',
+ 'resolved'=>'Penanganan sudah selesai. Pesan dan bukti hanya dapat dibaca; dapat dibuka kembali ke Diterima jika ada dasar baru.',
+ 'closed'=>'Kasus sudah ditutup. Pesan dan bukti hanya dapat dibaca; dapat dibuka kembali ke Diterima jika ada dasar baru.'
 ];
 @endphp
 <section class="panel status-banner">

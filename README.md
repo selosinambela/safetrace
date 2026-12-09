@@ -1,51 +1,101 @@
 # SafeTrace
 
-Prototipe RPL D-III Teknik Informatika — pelaporan anonim dan pengelolaan kasus kekerasan/perundungan kampus. Laravel 13, PHP 8.3+, MySQL 8.4, Blade, Tailwind CSS, Leaflet, PWA. Bahasa Indonesia. Tidak menggunakan layanan AI eksternal atau CDN saat dijalankan.
+Prototipe pelaporan anonim dan penanganan kekerasan/perundungan kampus. Laravel 13, PHP 8.3+, MySQL 8.4, Blade, Tailwind CSS, Leaflet, dan PWA. Antarmuka berbahasa Indonesia; tanpa CDN atau layanan AI eksternal saat dijalankan.
 
-## Jalankan di Windows (disarankan)
+## Cukup dua jenis pengguna
 
-1. Instal Docker Desktop dengan WSL 2, buka Docker Desktop sampai engine berjalan. Internet diperlukan pada build pertama untuk mengambil image, Composer dan paket npm.
-2. Ekstrak ZIP ke folder biasa, misalnya `C:\Projects\SafeTrace`.
-3. Klik dua kali `START-SAFETRACE.bat` atau buka terminal dalam folder ini dan jalankan:
+| Pengguna | Cara akses | Fungsi |
+| --- | --- | --- |
+| **Pelapor** | Tanpa akun; kode pelacakan + frasa akses per laporan | Membuat laporan, membaca status/pesan, mengunggah bukti, dan mengatur izin kontak. |
+| **Staf Satgas** | Email + kata sandi | Menangani seluruh laporan dan mengelola pengaturan dari satu akun. |
+
+Tidak ada lagi akun terpisah Ketua, Petugas, atau Admin. Tidak perlu menugaskan kasus sebelum menanganinya. Semua staf Satgas memiliki kewenangan yang sama; akun tambahan bersifat opsional, bukan peran tambahan.
+
+## Akun demo: satu saja
+
+Buka **http://127.0.0.1:8000/staff/login**.
+
+- **Email:** `satgas@safetrace.test`
+- **Kata sandi:** `DemoSafeTrace!2026`
+
+Klik **Isi akun demo**, lalu **Masuk ke ruang kerja**. Akun demo dibuat oleh seeder hanya saat `APP_ENV=local` dan `SAFETRACE_DEMO=true`. Seeder tidak mereset kata sandi atau mengaktifkan ulang akun Satgas yang sudah ada. Gunakan akun demo hanya untuk simulasi lokal.
+
+### Memperbarui instalasi lama
+
+Jalankan migrasi dan seeder setelah memperbarui source:
+
+```sh
+php artisan migrate --seed
+```
+
+Atau dengan Docker:
+
+```sh
+docker compose exec app php artisan migrate --seed --force
+```
+
+Migrasi menonaktifkan akun lama dengan peran Ketua/Petugas/Admin, **tanpa menghapus akun, laporan, bukti, penugasan historis, atau riwayat audit**. Akun lama tidak diberi kewenangan gabungan secara otomatis. Pada mode demo, masuk memakai akun Satgas di atas. Di luar mode demo, buat akun Satgas awal dengan `php artisan safetrace:create-staff`; akun selanjutnya dibuat lewat Pengaturan. Rollback migrasi tidak mengaktifkan kembali akun lama.
+
+Panduan lengkap dari menjalankan aplikasi sampai penutupan dan peninjauan ulang: **[Panduan penggunaan](docs/PANDUAN.md)**.
+
+## Cara praktik paling singkat
+
+1. **Pelapor:** buka beranda → **Buat laporan** → isi kategori, cerita, perkiraan waktu, konteks, dan pernyataan itikad baik → **Tinjau laporan** → **Kirim laporan**.
+2. Simpan **kode + frasa akses** yang muncul sekali, centang konfirmasi, lalu buka ruang laporan.
+3. **Satgas:** di browser/profil berbeda, masuk memakai satu akun demo → buka laporan → baca cerita/bukti → kirim tanggapan → perbarui status.
+4. **Pelapor:** muat ulang ruang laporan untuk melihat dan membalas pesan.
+5. **Satgas:** lanjutkan penanganan sampai Selesai atau Ditutup.
+
+Gunakan browser/profil terpisah untuk pelapor dan Satgas. Keduanya berbagi sesi jika menggunakan profil yang sama; login staf menghapus sesi pelapor dan membuka laporan pelapor mengakhiri login staf.
+
+### Pelapor
+
+- **Kategori, cerita** (20–10.000 karakter), **perkiraan waktu, lokasi/konteks, dan pernyataan itikad baik** wajib. Jika tidak ingat waktu/lokasi, tuliskan ketidakpastian tersebut. Area, informasi terlapor, dan kontak bisa ditambahkan dari bagian opsional.
+- Bukti dapat diunggah setelah laporan dibuat: **JPG, PNG, PDF; maksimal 10 MB per file**.
+- Kembali melalui **Lacak laporan** dengan kode dan frasa akses. Tidak perlu email atau akun. Tidak tersedia pemulihan jika kedua kunci hilang.
+- Cerita terkirim tidak dapat diedit; tambahan keterangan dikirim melalui pesan.
+- Kontak hanya bisa dibuka Satgas setelah Anda mengizinkannya. Izin bisa dicabut, tetapi informasi yang sudah dibaca tidak dapat ditarik kembali.
+- Gunakan **Periksa pembaruan** atau muat ulang untuk membaca pesan terbaru. Tidak ada notifikasi email/WhatsApp atau percakapan real-time.
+- **Keluar cepat** mengakhiri sesi dan membuka halaman netral, bukan menghapus riwayat browser.
+
+### Satgas
+
+- Menu **Laporan** menampilkan seluruh kasus; gunakan filter status, indikasi pola, atau eskalasi.
+- Buka kasus, periksa cerita/bukti, balas pesan, lalu perbarui status. Tidak perlu memilih petugas atau berpindah akun.
+- Bila membutuhkan keterangan tambahan, pilih Menunggu Pelapor langsung dari tahap awal dan isi pertanyaan pada Penjelasan untuk pelapor.
+- Setiap keputusan wajib memiliki catatan internal, penilaian urgensi/prioritas, dan penjelasan untuk pelapor. Penjelasan otomatis menjadi pesan; catatan internal tidak dibagikan. Sebelum memilih Layak ditindaklanjuti atau Ditangani, konfirmasikan relevansi dan kecukupan informasi.
+- Bukti dapat diunduh, diperiksa integritasnya, dan diterbitkan sertifikat PDF. Pemeriksaan integritas bukan penetapan kebenaran isi bukti.
+- Menu **Pengaturan** menyimpan aturan batas waktu, ambang pola/agregasi, dan akun Satgas tambahan dengan akses yang sama. Tidak perlu membuka pengaturan untuk praktik alur utama.
+- Akun sendiri tidak bisa dinonaktifkan dari antarmuka.
+
+### Status laporan
+
+**Diterima → Layak ditindaklanjuti → Ditangani → Selesai.**
+
+Dari Diterima atau Layak ditindaklanjuti, Satgas dapat meminta pelengkap (Menunggu Pelapor) atau menutup dengan alasan. Dari Menunggu Pelapor, kembali ke Layak ditindaklanjuti / Ditangani atau Ditutup. Ditangani dapat beralih ke Menunggu Pelapor, Selesai, atau Ditutup. Balasan tidak mengubah status otomatis. Selesai/Ditutup hanya dapat dibaca; Satgas dapat membuka kembali ke Diterima dengan dasar dan penjelasan baru. Layak ditindaklanjuti bukan berarti tuduhan terbukti.
+
+Eskalasi level 1 berarti perlu tindak lanjut, level 2 berarti perlu koordinasi mendesak secara manual. Keduanya ditampilkan pada dasbor Satgas, tidak dikirim ke akun peran lain.
+
+## Jalankan di Windows dengan Docker
+
+1. Instal Docker Desktop dengan WSL 2 dan pastikan engine berjalan.
+2. Buka terminal pada folder proyek.
+3. Jalankan:
 
 ```sh
 docker compose up --build -d
 docker compose logs -f app
 ```
 
-4. Setelah proses migrasi dan seeder selesai dan log menampilkan `SafeTrace local`, buka http://localhost:8000. Jika browser terbuka lebih awal, muat ulang. Tekan Ctrl+C untuk keluar dari tampilan log; container tetap berjalan.
+Setelah migrasi/seeder selesai dan muncul `SafeTrace local`, buka **http://localhost:8000**. Ctrl+C menghentikan tampilan log, bukan container. Gunakan `docker compose stop` untuk berhenti dan `docker compose up -d` untuk menjalankan kembali. Launcher `START-SAFETRACE.bat` dan `STOP-SAFETRACE.bat` juga tersedia.
 
-Aplikasi hanya dibuka pada loopback komputer. MySQL tidak dipublikasikan ke jaringan. Scheduler otomatis berjalan di container. Klik `STOP-SAFETRACE.bat` atau jalankan `docker compose stop` untuk berhenti. `docker compose up -d` untuk membuka kembali. Data dan kunci berada di volume Docker. **Jangan menjalankan `docker compose down -v` kecuali ingin menghapus semua data demo.**
-
-### Akses demo (khusus lokal)
-
-Halaman staf: http://localhost:8000/staff/login
-
-| Peran | Email | Kata sandi |
-| --- | --- | --- |
-| Ketua | chair@safetrace.test | DemoSafeTrace!2026 |
-| Petugas | officer@safetrace.test | DemoSafeTrace!2026 |
-| Admin | admin@safetrace.test | DemoSafeTrace!2026 |
-
-Pelapor tidak memiliki akun. Buat laporan melalui halaman publik untuk memperoleh kredensial acak. Untuk memuat tiga laporan fiktif yang menunjukkan pola dan agregasi area:
-
-```sh
-docker compose exec app php artisan safetrace:demo-cases
-```
-
-Akses demo fiktif: `ST-DEMO-1` / `demo-only-passphrase-1` (juga 2 dan 3). Data demo jelas bersifat simulasi. Jangan digunakan pada instalasi yang menangani data nyata.
+Aplikasi dibuka hanya pada loopback; database tidak dipublikasikan. Internet diperlukan saat build pertama. Data/kunci disimpan dalam volume Docker. **Jangan menjalankan `docker compose down -v` kecuali memang ingin menghapus semua data demo.**
 
 ## Alternatif: instalasi lokal tanpa Docker
 
-Prasyarat: PHP 8.3+ dengan Argon2id, PDO MySQL, mbstring, DOM, XML, OpenSSL, curl, fileinfo, Composer 2, Node.js 22 dan MySQL 8.4. Periksa PHP CLI dengan `php -m`. XAMPP yang menggunakan MariaDB bukan target yang telah dirancang untuk migrasi ini. Buat database dan user MySQL terlebih dahulu dengan akses pada database tersebut (termasuk pembuatan trigger untuk instalasi demo).
+Prasyarat: PHP 8.3+ dengan Argon2id, PDO MySQL, mbstring, DOM/XML, OpenSSL, curl, fileinfo, Composer 2, Node.js 22, dan MySQL 8.4. MariaDB bukan target migrasi ini.
 
-```sql
-CREATE DATABASE safetrace CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'safetrace'@'localhost' IDENTIFIED BY 'GANTI_PASSWORD_LOKAL';
-GRANT ALL PRIVILEGES ON safetrace.* TO 'safetrace'@'localhost';
-```
-
-Salin `.env.example` menjadi `.env` (`Copy-Item .env.example .env` di PowerShell), sesuaikan DB_PASSWORD, DB_HOST, DB_USERNAME. Untuk demo lokal saja, set `SAFETRACE_DEMO=true`. Kemudian:
+Buat database dan user MySQL dengan akses database (termasuk trigger untuk instalasi demo). Salin `.env.example` menjadi `.env` lalu isi konfigurasi database. Untuk demo lokal gunakan `APP_ENV=local` dan `SAFETRACE_DEMO=true`.
 
 ```sh
 composer install
@@ -57,27 +107,42 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Jika tidak menggunakan akun demo, buat administrator awal dengan `php artisan safetrace:create-admin`. Jalankan scheduler pada terminal kedua: `php artisan schedule:work`. Konfigurasi PHP lokal (`php.ini`) harus mendukung `upload_max_filesize=10M`, `post_max_size=12M`, `memory_limit=256M`. Gunakan localhost saja. Untuk demo pola instan, jalankan `php artisan safetrace:patterns`; untuk menjalankan pemeriksaan SLA manual `php artisan safetrace:sla`.
+Jalankan `php artisan schedule:work` pada terminal kedua untuk pemantauan batas waktu dan pola. Konfigurasi PHP: `upload_max_filesize=10M`, `post_max_size=12M`, `memory_limit=256M`.
 
-## Fitur yang disertakan
+Pada folder kerja lokal yang telah disiapkan dengan runtime portabel, jalankan:
 
-- Pelapor: kredensial tracking acak + passphrase Argon2id, sesi per kasus, komunikasi dua arah dengan muat ulang, unggah bukti setelah laporan dibuat, persetujuan/cabut persetujuan kontak, keluar cepat.
-- Ketua: seluruh kasus, penugasan petugas, status, komunikasi, bukti, eskalasi, statistik dan skema peta agregat.
-- Petugas: kasus yang ditugaskan, status sesuai state machine, komunikasi dan bukti.
-- Admin: konfigurasi SLA/ambang pola/agregasi, akun staf, tidak ada akses endpoint kasus. Admin provisioning staf adalah trust boundary organisasi; operator yang dapat membuat akun Ketua dapat memperoleh akses secara tidak langsung. Produksi memerlukan persetujuan terpisah untuk provisioning peran dan audit independen.
-- Bukti: file terenkripsi privat, SHA-256 byte asli, log berantai, HMAC checkpoint pada volume terpisah, verifikasi, unduh attachment dan sertifikat PDF.
-- Pola: kombinasi nama/inisial + unit yang dinormalisasi secara deterministik, HMAC, threshold, indikator prioritas. Tidak menghubungkan identitas pelapor atau menyatakan terlapor bersalah.
-- SLA: penjadwalan satu menit; level 1 ke Ketua, level 2 ditandai untuk pimpinan melalui Ketua. Tidak mengirim email/WhatsApp atau menambah akun pimpinan. Dasbor merupakan kanal notifikasi; level 2 perlu tindak lanjut manual.
-- PWA: manifest penyamaran Catatan Harian, layar keluar netral, tanpa cache kasus offline. Tidak menjamin penghapusan riwayat perangkat.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .runtime/start-local.ps1
+```
 
-## Batasan implementasi
+Folder `.runtime` hanya ada pada instalasi lokal tersebut, diabaikan Git, dan **tidak tersedia pada clone GitHub baru**. Script ini memulai database lokal terpisah pada port 3307, scheduler, dan server port 8000. Biarkan terminal terbuka; Ctrl+C menghentikan web server. Untuk clone baru gunakan Docker atau instalasi manual di atas.
 
-Prototipe, bukan sistem operasional resmi. Triase kata kunci/AI belum diimplementasikan karena opsional. Peta berupa skema area ilustratif (Leaflet CRS.Simple), bukan koordinat kampus nyata; hanya data yang melewati ambang ditampilkan. Angka SLA dan ambang awal adalah nilai demo yang bisa diubah, bukan ketentuan hukum. Pencocokan nama bersifat eksak setelah normalisasi, belum fuzzy matching atau ekstraksi otomatis dari narasi; pelapor mengisi identifier terstruktur. Laporan berbeda tidak membuktikan pelapor independen. Pemberitahuan pola ke pelapor default mati untuk mengurangi risiko inferensi. Perubahan durasi SLA berlaku untuk status berikutnya; interval eskalasi lanjutan membaca aturan aktif. Tidak ada notifikasi eksternal. Chat berbasis request-response, bukan WebSocket. Bukti tidak dipindai antivirus; MIME/ukuran divalidasi dan disajikan sebagai attachment. File asli dapat mengandung metadata, nama file dapat mengungkap identitas.
+## Laporan simulasi tambahan
 
-Checkpoint lokal terpisah mendeteksi perubahan database ketika checkpoint dan kuncinya tetap terpercaya. Tidak melindungi terhadap pihak yang menguasai host dan semua volume/kunci, rollback seluruh snapshot, atau penghapusan seluruh riwayat kasus. Update file checkpoint dan commit DB bukan transaksi lintas media; kegagalan di antaranya dapat menandai rantai tidak valid (fail closed), perlu investigasi, tidak boleh memperbaiki hash secara diam-diam. Produksi memerlukan checkpoint eksternal WORM, pemisahan hak akses, dan prosedur pemulihan. Trigger menolak UPDATE/DELETE log pada aplikasi, bukan DROP/TRUNCATE oleh administrator DB. Log audit belum dilindungi checkpoint kriptografis. File sesi terenkripsi menyimpan referensi kasus sementara, bukan IP/UA. Laravel dan server demo menghindari logging request; proxy, host, ISP, perangkat dan backup tetap berpotensi menyimpan metadata. Rate limit global + per sesi dapat dibypass dengan sesi baru hingga limit global; dapat menimbulkan denial of service. Produksi memerlukan mitigasi abuse privasi-sadar.
+```sh
+docker compose exec app php artisan safetrace:demo-cases
+```
 
-Sebelum penggunaan nyata: HTTPS, cookie secure, role provisioning dual control, DB least privilege (tanpa DDL runtime), secret manager, checkpoint independen, backup terenkripsi dengan kebijakan retensi/penghapusan, monitoring teredaksi, scanning file, audit keamanan, kebijakan privasi dan persetujuan institusi. Jangan gunakan akun/password demo atau Docker Compose lokal di server publik. Tidak ada klaim kepatuhan hukum otomatis. Lihat `docs/ARCHITECTURE.md`, `docs/TESTING.md` dan `docs/SECURITY.md`.
+Tanpa Docker: `php artisan safetrace:demo-cases`. Setelah berhasil (mode lokal + demo), gunakan `ST-DEMO-1` / `demo-only-passphrase-1` untuk pelacakan; pasangan 2 dan 3 juga tersedia. Ini akses laporan fiktif, **bukan akun staf**.
 
-## Status verifikasi saat paket dibuat
+## Jika mengalami kendala
 
-PHP CLI syntax lint untuk source PHP, `node --check` untuk JavaScript, `sh -n` startup script, dan 8 smoke test PHP lulus. Composer, ekstensi MySQL/mbstring/DOM, MySQL server, Docker runtime, dan akses unduh dependensi tidak tersedia di lingkungan pembuat paket. Instalasi, migrasi nyata, render Blade, ekspor PDF, browser/PWA dan pengujian role secara end-to-end belum dijalankan. `vendor/`, `node_modules/`, lockfile dan hasil build aset tidak disertakan; dependensi diperoleh saat build awal. Tidak ada klaim bahwa build Docker telah sukses dijalankan. Gunakan checklist pengujian sebelum demo.
+- **Login ditolak:** gunakan akun Satgas baru; akun Ketua/Petugas/Admin sudah tidak digunakan. Periksa mode demo, migrasi, seeder, kata sandi, dan status aktif akun.
+- **Daftar kosong:** buat laporan fiktif terlebih dahulu. Semua kasus langsung tersedia bagi Satgas, tanpa penugasan.
+- **Tidak ada pilihan demo:** hanya ditampilkan pada mode lokal + demo. Di luar demo, buat akun awal melalui `safetrace:create-staff`.
+- **Pesan belum terlihat:** muat ulang halaman.
+- **Lupa kode/frasa:** periksa tempat penyimpanan pribadi. Sistem tidak menyediakan pemulihan akses.
+
+## Batasan penting
+
+Prototipe, bukan layanan tanggap darurat atau sistem operasional resmi. Untuk bahaya langsung, cari tempat aman dan hubungi layanan darurat/petugas kampus terpercaya. Hindari data nyata saat demo.
+
+Satu peran Satgas sengaja menggabungkan penanganan, pengelolaan akun, dan pengaturan. Setiap akun Satgas dapat membaca semua kasus; tidak ada pemisahan Ketua/Petugas/Admin. Enkripsi, izin kontak, autentikasi, dan audit tetap digunakan. Jangan memberikan akun Satgas kepada pihak yang hanya boleh mengakses pengaturan.
+
+Peta adalah skema area ilustratif, bukan lokasi kejadian nyata. Indikasi pola berdasarkan identifier terstruktur yang dinormalisasi, bukan AI atau bukti kesalahan terlapor. Nilai SLA/ambang awal hanya untuk demo. Bukti tidak dipindai antivirus dan dapat mengandung metadata identitas.
+
+Checkpoint lokal terpisah mendeteksi perubahan rantai selama kunci/checkpoint tetap tepercaya; tidak melindungi dari penguasaan seluruh host atau rollback seluruh snapshot. Update checkpoint dan commit database bukan transaksi lintas media. Riwayat bukti/transisi/eskalasi/audit append-only di database, tetapi bukan perlindungan terhadap administrator database yang menghapus tabel. Audit belum memiliki checkpoint kriptografis tersendiri.
+
+Sebelum penggunaan nyata diperlukan HTTPS, pengelolaan secret, provisioning terkontrol, checkpoint independen, backup terenkripsi, retensi, mitigasi abuse, scanning file, dan peninjauan keamanan/institusi. Tidak ada jaminan anonimitas absolut atau klaim kepatuhan hukum otomatis.
+
+Lihat [arsitektur](docs/ARCHITECTURE.md), [skenario pengujian](docs/TESTING.md), dan [model ancaman](docs/SECURITY.md). Build Docker tetap perlu diuji pada mesin dengan Docker Desktop; verifikasi lokal bukan bukti build Docker berhasil.
